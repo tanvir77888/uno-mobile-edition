@@ -2,15 +2,21 @@
 
 Portrait mobile web game (HTML5, CSS3, Vanilla JavaScript).
 
-- **Play:** https://uno-mobile-edition.tanvir778.workers.dev
-- **Android app:** https://uno-mobile-edition.tanvir778.workers.dev/download/
+- **Play:** https://uno-mobile.vercel.app
+- **Android app:** https://uno-mobile.vercel.app/download
 
 ## Structure
 - `public/` — game site served by Cloudflare Workers static assets (`index.html`, `css/`, `js/`, `manifest.json`, `download/`)
 - `wrangler.toml` — Cloudflare Worker config (`uno-mobile-edition`)
 
 ## Deploy
-Cloudflare Workers Builds connected to this repository, or locally:
+Live on Vercel (project `uno-mobile`, ZIP upload of `public/`). Cloudflare config kept for a possible move:
+
+```bash
+npx wrangler deploy
+```
+
+Or locally:
 
 ```bash
 npx wrangler deploy
