@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UNO Mobile Edition</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- AUTH SCREEN -->
+    <section id="screen-auth" class="screen active">
+      <div class="auth-card">
+        <div class="uno-logo-3d">
+          <div class="uno-oval"><span>UNO</span></div>
+          <div class="uno-sub">MOBILE EDITION</div>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Log In</button>
+          <button id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Create Account</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+          <div id="signup-name-group" class="input-group hidden">
+            <label>Player Name</label>
+            <input type="text" id="auth-name" placeholder="Enter your display name" />
+          </div>
+
+          <div class="input-group">
+            <label>Mobile Number (Bangladesh)</label>
+            <div class="phone-row">
+              <span class="prefix">+880</span>
+              <input type="tel" id="auth-phone" placeholder="1XXXXXXXXX" maxlength="10" required />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="auth-pass" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="btn-3d btn-gold full-w">LOG IN</button>
+        </form>
+
+        <div class="divider"><span>OR</span></div>
+
+        <button type="button" class="btn-3d btn-google full-w" onclick="handleGoogleLogin()">
+          <span class="g-icon">G</span> Continue with Google
+        </button>
+        <a href="download/" style="display:block;margin-top:14px;text-align:center;padding:13px;border-radius:14px;background:#16a34a;color:#fff;font-weight:800;text-decoration:none;">📱 Android অ্যাপ ডাউনলোড</a>
+      </div>
+    </section>
+
+    <!-- MAIN HOME SCREEN -->
+    <section id="screen-home" class="screen">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="profile-pill" onclick="openModal('modal-profile')">
+          <div id="top-avatar-frame"></div>
+          <div class="profile-meta">
+            <div id="top-player-name" class="player-name">Player</div>
+            <div class="xp-bar"><div id="top-xp-fill" class="xp-fill" style="width: 0%"></div></div>
+          </div>
+        </div>
+
+        <div class="currency-group">
+          <div class="curr-pill" onclick="openShopModal('coins')">
+            <span class="curr-icon">🪙</span>
+            <span id="top-coins">5,000</span>
+            <span class="plus-badge">+</span>
+          </div>
+          <div class="curr-pill" onclick="openShopModal('gems')">
+            <span class="curr-icon">💎</span>
+            <span id="top-gems">50</span>
+            <span class="plus-badge">+</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Quick Utility Strip -->
+      <div class="quick-strip">
+        <button class="util-btn" onclick="openModal('modal-spin')">🎡<span>Spin</span></button>
+        <button class="util-btn" onclick="openModal('modal-leaderboard')">🏆<span>League</span></button>
+        <button class="util-btn" onclick="openModal('modal-inbox')">📩<span>Inbox</span></button>
+        <button class="util-btn" onclick="openModal('modal-settings')">⚙️<span>Settings</span></button>
+      </div>
+
+      <!-- Center Hero Logo -->
+      <div class="home-hero">
+        <div class="uno-logo-3d compact">
+          <div class="uno-oval"><span>UNO</span></div>
+          <div class="uno-sub">VIP ARENA</div>
+        </div>
+      </div>
+
+      <!-- Game Modes Grid -->
+      <div class="modes-grid">
+        <div class="mode-card mode-classic" onclick="startMatch('classic')">
+          <div class="mode-badge">REAL PLAYERS</div>
+          <h3>Classic 4P</h3>
+          <p>Standard 4-Player Match</p>
+          <span class="mode-tag">Entry: 500 🪙</span>
+        </div>
+
+        <div class="mode-card mode-2v2" onclick="startMatch('2v2')">
+          <div class="mode-badge">TEAM UP</div>
+          <h3>2v2 Team</h3>
+          <p>Partner Shared Hand</p>
+          <span class="mode-tag">Entry: 1,000 🪙</span>
+        </div>
+
+        <div class="mode-card mode-friends" onclick="openModal('modal-friends-room')">
+          <div class="mode-badge">COIN WAGER</div>
+          <h3>Friends Room</h3>
+          <p>Search Room Code & Bet</p>
+          <span class="mode-tag">Custom Pot 🪙</span>
+        </div>
+
+        <div class="mode-card mode-bots" onclick="startMatch('vsBots')">
+          <div class="mode-badge bot-only">AI PRACTICE</div>
+          <h3>VS Bots</h3>
+          <p>Offline AI Opponents</p>
+          <span class="mode-tag">Free Practice</span>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchHomeTab('arena', this)">🎴<span>Arena</span></button>
+        <button class="nav-btn" onclick="openModal('modal-chat')">💬<span>Messenger</span></button>
+        <button class="nav-btn" onclick="openShopModal('gems')">🛒<span>Shop</span></button>
+        <button class="nav-btn" onclick="openModal('modal-profile')">👤<span>Profile</span></button>
+      </nav>
+    </section>
+
+    <!-- 3D GAME TABLE SCREEN -->
+    <section id="screen-game" class="screen">
+      <div class="game-hud">
+        <button class="hud-btn" onclick="exitMatch()">← Leave</button>
+        <div class="match-info">
+          <span id="game-mode-title">CLASSIC 4P</span>
+          <span id="game-pot-badge" class="pot-pill">Pot: 2,000 🪙</span>
+        </div>
+        <button class="hud-btn" onclick="openModal('modal-chat')">💬</button>
+      </div>
+
+      <div class="table-stage">
+        <div class="table-felt">
+          <!-- Top Seat -->
+          <div class="seat seat-top" onclick="inspectSeatPlayer(1)">
+            <div id="seat-1-frame"></div>
+            <div id="seat-1-name" class="seat-name">Waiting...</div>
+            <div id="seat-1-cards" class="seat-count">7 cards</div>
+          </div>
+
+          <!-- Left Seat -->
+          <div class="seat seat-left" onclick="inspectSeatPlayer(2)">
+            <div id="seat-2-frame"></div>
+            <div id="seat-2-name" class="seat-name">Waiting...</div>
+            <div id="seat-2-cards" class="seat-count">7 cards</div>
+          </div>
+
+          <!-- Right Seat -->
+          <div class="seat seat-right" onclick="inspectSeatPlayer(3)">
+            <div id="seat-3-frame"></div>
+            <div id="seat-3-name" class="seat-name">Waiting...</div>
+            <div id="seat-3-cards" class="seat-count">7 cards</div>
+          </div>
+
+          <!-- Center Draw & Discard Piles -->
+          <div class="table-center">
+            <div class="draw-pile" onclick="drawCardFromDeck()">
+              <div class="card-back-3d"><span>UNO</span></div>
+            </div>
+            <div id="discard-pile" class="discard-pile"></div>
+          </div>
+
+          <div id="turn-banner" class="turn-banner">YOUR TURN</div>
+        </div>
+      </div>
+
+      <!-- Throwable Reactions -->
+      <div class="reaction-bar">
+        <button onclick="throwReaction('🌹')">🌹</button>
+        <button onclick="throwReaction('🍅')">🍅</button>
+        <button onclick="throwReaction('🔥')">🔥</button>
+        <button onclick="throwReaction('👑')">👑</button>
+        <button class="uno-call-btn" onclick="callUno()">UNO!</button>
+      </div>
+
+      <!-- No-Slide Fanned / Multi-Row Hand -->
+      <div id="player-hand" class="player-hand"></div>
+    </section>
+
+    <!-- MODALS -->
+    <!-- Profile Modal -->
+    <div id="modal-profile" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>VIP Player Profile</h3>
+          <button class="close-btn" onclick="closeModal('modal-profile')">✕</button>
+        </div>
+        <div class="profile-hero">
+          <div id="modal-avatar-frame"></div>
+          <label class="upload-btn">
+            📷 Upload My Photo
+            <input type="file" id="avatar-upload-input" accept="image/*" hidden onchange="handleAvatarUpload(event)" />
+          </label>
+          <h2 id="modal-player-name">Player</h2>
+          <p id="modal-player-id" class="muted">ID: #UNO-1001</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><strong id="stat-matches">0</strong><span>Matches</span></div>
+          <div class="stat-box"><strong id="stat-wins">0</strong><span>Wins</span></div>
+          <div class="stat-box"><strong id="stat-winrate">0%</strong><span>Win Rate</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Public Player Inspector Modal -->
+    <div id="modal-public-profile" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Player Card</h3>
+          <button class="close-btn" onclick="closeModal('modal-public-profile')">✕</button>
+        </div>
+        <div class="profile-hero">
+          <div id="pub-avatar-frame"></div>
+          <h2 id="pub-player-name">Player</h2>
+          <p id="pub-player-role" class="muted">Real Player</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><strong id="pub-matches">0</strong><span>Matches</span></div>
+          <div class="stat-box"><strong id="pub-wins">0</strong><span>Wins</span></div>
+          <div class="stat-box"><strong id="pub-winrate">0%</strong><span>Win Rate</span></div>
+        </div>
+        <div class="action-row">
+          <button class="btn-3d btn-gold" onclick="showToast('Friend Request Sent!')">➕ Add Friend</button>
+          <button class="btn-3d btn-blue" onclick="closeModal('modal-public-profile'); openModal('modal-chat')">💬 Message</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Friends Room Modal (Code Search + Coin Betting, No Invite Buttons) -->
+    <div id="modal-friends-room" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Friends Room (Coin Wager)</h3>
+          <button class="close-btn" onclick="closeModal('modal-friends-room')">✕</button>
+        </div>
+
+        <div class="room-section">
+          <label>Join by Room Code</label>
+          <div class="code-search-row">
+            <input type="text" id="room-code-input" placeholder="Enter 6-Digit Room Code" maxlength="6" />
+            <button class="btn-3d btn-gold" onclick="joinRoomByCode()">Join</button>
+          </div>
+        </div>
+
+        <div class="divider"><span>OR CREATE NEW ROOM</span></div>
+
+        <div class="room-section">
+          <label>Select Coin Bet (Per Player)</label>
+          <div class="stake-grid">
+            <button class="stake-btn active" onclick="selectStake(500, this)">500 🪙</button>
+            <button class="stake-btn" onclick="selectStake(2000, this)">2,000 🪙</button>
+            <button class="stake-btn" onclick="selectStake(10000, this)">10,000 🪙</button>
+            <button class="stake-btn" onclick="selectStake(50000, this)">50,000 🪙</button>
+          </div>
+
+          <label style="margin-top: 10px; display: block;">Pot Distribution</label>
+          <select id="payout-rule" class="select-input">
+            <option value="winnerAll">Winner Takes All (100% Pot)</option>
+            <option value="split7030">1st Place 70% / 2nd Place 30%</option>
+          </select>
+
+          <div class="pot-summary">
+            <span>4-Player Total Pot:</span>
+            <strong id="friends-pot-preview">2,000 🪙</strong>
+          </div>
+
+          <button class="btn-3d btn-green full-w" onclick="createFriendsRoom()">Create & Enter Room</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop & bKash/Nagad Payment Modal -->
+    <div id="modal-shop" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>VIP Top-Up Store</h3>
+          <button class="close-btn" onclick="closeModal('modal-shop')">✕</button>
+        </div>
+
+        <div id="shop-packages" class="packages-grid">
+          <div class="pkg-card" onclick="openCheckout('10,000 Coins', '100 BDT')">
+            <div class="pkg-icon">🪙</div>
+            <strong>10,000 Coins</strong>
+            <span class="pkg-price">৳ 100</span>
+          </div>
+          <div class="pkg-card" onclick="openCheckout('50,000 Coins', '450 BDT')">
+            <div class="pkg-icon">💰</div>
+            <strong>50,000 Coins</strong>
+            <span class="pkg-price">৳ 450</span>
+          </div>
+          <div class="pkg-card" onclick="openCheckout('120 Diamonds', '150 BDT')">
+            <div class="pkg-icon">💎</div>
+            <strong>120 Diamonds</strong>
+            <span class="pkg-price">৳ 150</span>
+          </div>
+          <div class="pkg-card" onclick="openCheckout('500 Diamonds', '550 BDT')">
+            <div class="pkg-icon">👑</div>
+            <strong>500 Diamonds</strong>
+            <span class="pkg-price">৳ 550</span>
+          </div>
+        </div>
+
+        <div id="checkout-box" class="checkout-box hidden">
+          <h4 id="checkout-item-title">Package</h4>
+          <div class="pay-methods">
+            <button id="pay-bkash" class="pay-method active" onclick="selectPayMethod('bKash')">bKash</button>
+            <button id="pay-nagad" class="pay-method" onclick="selectPayMethod('Nagad')">Nagad</button>
+          </div>
+          <div class="merchant-box">
+            <span>Personal Number (<strong id="pay-method-label">bKash</strong>):</span>
+            <div class="copy-row">
+              <strong id="merchant-number">01403520600</strong>
+              <button type="button" onclick="copyMerchantNumber()">Copy</button>
+            </div>
+          </div>
+          <input type="tel" id="sender-phone" placeholder="Your Sender Number (01XXXXXXXXX)" />
+          <input type="text" id="trx-id" placeholder="Transaction ID (TrxID)" />
+          <button class="btn-3d btn-gold full-w" onclick="submitPaymentRequest()">Submit Payment Verification</button>
+        </div>
+
+        <div id="tx-history" class="tx-history"></div>
+      </div>
+    </div>
+
+    <!-- Messenger Chat Modal -->
+    <div id="modal-chat" class="modal-backdrop hidden">
+      <div class="modal-box chat-modal">
+        <div class="modal-header">
+          <h3>Messenger</h3>
+          <button class="close-btn" onclick="closeModal('modal-chat')">✕</button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+          <div class="empty-state">No messages yet. Start a conversation!</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Type a message..." />
+          <button class="btn-3d btn-blue" onclick="sendChatMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly Leaderboard Modal -->
+    <div id="modal-leaderboard" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Weekly League</h3>
+          <button class="close-btn" onclick="closeModal('modal-leaderboard')">✕</button>
+        </div>
+        <div id="weekly-timer" class="weekly-timer">Resets in: 6d 23h 59m</div>
+        <div id="leaderboard-list" class="leaderboard-list">
+          <div class="empty-state">Season just started. Win matches to climb the Weekly Podium!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Lucky Spin Modal -->
+    <div id="modal-spin" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Daily Lucky Spin</h3>
+          <button class="close-btn" onclick="closeModal('modal-spin')">✕</button>
+        </div>
+        <div class="spin-stage">
+          <div id="spin-wheel" class="spin-wheel">🎡</div>
+          <button id="spin-btn" class="btn-3d btn-gold full-w" onclick="spinDailyWheel()">SPIN NOW (FREE)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inbox Modal -->
+    <div id="modal-inbox" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Inbox</h3>
+          <button class="close-btn" onclick="closeModal('modal-inbox')">✕</button>
+        </div>
+        <div class="empty-state">Your inbox is clean. No unread notifications.</div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Settings</h3>
+          <button class="close-btn" onclick="closeModal('modal-settings')">✕</button>
+        </div>
+        <div class="settings-list">
+          <label class="toggle-row">
+            <span>Sound Effects</span>
+            <input type="checkbox" id="toggle-sfx" checked />
+          </label>
+          <button class="btn-3d btn-red full-w" onclick="logoutUser()">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Color Picker Modal for Wild Cards -->
+    <div id="modal-color-picker" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Choose Wild Color</h3>
+        </div>
+        <div class="color-grid">
+          <button class="color-btn red" onclick="chooseWildColor('red')">RED</button>
+          <button class="color-btn blue" onclick="chooseWildColor('blue')">BLUE</button>
+          <button class="color-btn green" onclick="chooseWildColor('green')">GREEN</button>
+          <button class="color-btn yellow" onclick="chooseWildColor('yellow')">YELLOW</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="js/frames.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
